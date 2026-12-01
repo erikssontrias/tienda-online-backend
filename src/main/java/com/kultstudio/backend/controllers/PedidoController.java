@@ -27,10 +27,15 @@ public class PedidoController {
 
             response.put("success", true);
             response.put("message", "Pedido registrado exitosamente");
+            response.put("idPedido", nuevoPedido.getIdPedido());
             response.put("pedido", nuevoPedido);
 
             return ResponseEntity.ok(response);
 
+        } catch (IllegalArgumentException e) {
+            response.put("success", false);
+            response.put("message", e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
         } catch (Exception e) {
             e.printStackTrace();
 

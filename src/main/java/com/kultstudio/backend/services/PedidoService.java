@@ -22,45 +22,53 @@ public class PedidoService {
     @Autowired
     private ProductoRepository productoRepository;
 
+    private static final BigDecimal COSTO_ENVIO = new BigDecimal("12000.00");
+
     @Transactional
     public Pedido guardarPedido(PedidoRequestDTO request) {
-        Pedido pedido = new Pedido();
-
-        pedido.setIdUsuario(1);
-        pedido.setIdDireccion(1);
-        pedido.setFecha(LocalDateTime.now());
-
-        BigDecimal totalGeneral = request.getTotal() != null ? request.getTotal() : BigDecimal.ZERO;
-        pedido.setTotal(totalGeneral);
-        pedido.setSubtotal(totalGeneral);
-        pedido.setEstado("PENDIENTE");
-
-        if (request.getItems() != null && !request.getItems().isEmpty()) {
-            for (var itemDto : request.getItems()) {
-                Producto producto = productoRepository.findById(itemDto.getIdProducto())
-                        .orElseThrow(() -> new RuntimeException("Producto no encontrado con ID: " + itemDto.getIdProducto()));
-
-                DetallePedido detalle = new DetallePedido();
-                detalle.setPedido(pedido);
-                detalle.setProducto(producto);
-                detalle.setIdVariante(1);
-
-                int cantidad = itemDto.getCantidad() != null ? itemDto.getCantidad() : 1;
-                detalle.setCantidad(cantidad);
-
-                BigDecimal precio = itemDto.getPrecioUnitario() != null ? itemDto.getPrecioUnitario() : producto.getPrecio();
-                if (precio == null) {
-                    precio = BigDecimal.ZERO;
-                }
-                detalle.setPrecioUnitario(precio);
-
-                BigDecimal subtotalItem = precio.multiply(BigDecimal.valueOf(cantidad));
-                detalle.setSubtotal(subtotalItem);
-
-                pedido.getDetalles().add(detalle);
-            }
+        if (request == null || request.getItems() == null || request.getItems().isEmpty()) {
+            throw new IllegalArgumentException("El pedido debe tener al menos un producto.");
         }
 
+        Pedido pedido = new Pedido();
+        pedido.setFecha(LocalDateTime.now());
+        pedido.setEstado("PENDIENTE");
+
+        BigDecimal subtotalPedido = BigDecimal.ZERO;
+        for (PedidoRequestDTO.ItemPedidoDTO item : request.getItems()) {
+            if (item == null || item.getIdProducto() == null) {
+                throw new IllegalArgumentException("Cada producto del pedido debe tener un ID válido.");
+            }
+
+            int cantidad = item.getCantidad() != null ? item.getCantidad() : 1;
+            if (cantidad <= 0) {
+                throw new IllegalArgumentException("La cantidad debe ser mayor que cero.");
+            }
+
+            Producto producto = productoRepository.findById(item.getIdProducto())
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "No se encontró el producto con ID " + item.getIdProducto() + "."
+                    ));
+
+            BigDecimal precio = producto.getPrecio();
+            if (precio == null) {
+                throw new IllegalStateException("El producto no tiene un precio configurado.");
+            }
+
+            BigDecimal subtotalLinea = precio.multiply(BigDecimal.valueOf(cantidad));
+            DetallePedido detalle = new DetallePedido();
+            detalle.setPedido(pedido);
+            detalle.setProducto(producto);
+            detalle.setCantidad(cantidad);
+            detalle.setPrecioUnitario(precio);
+            detalle.setSubtotal(subtotalLinea);
+            pedido.getDetalles().add(detalle);
+
+            subtotalPedido = subtotalPedido.add(subtotalLinea);
+        }
+
+        pedido.setSubtotal(subtotalPedido);
+        pedido.setTotal(subtotalPedido.add(COSTO_ENVIO));
         return pedidoRepository.save(pedido);
     }
 }

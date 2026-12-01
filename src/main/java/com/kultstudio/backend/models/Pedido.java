@@ -25,10 +25,10 @@ public class Pedido {
     @Column(name = "fecha")
     private LocalDateTime fecha;
 
-    @Column(name = "total")
+    @Column(name = "total", precision = 38, scale = 2)
     private BigDecimal total;
 
-    @Column(name = "subtotal")
+    @Column(name = "subtotal", precision = 38, scale = 2)
     private BigDecimal subtotal;
 
     @Column(name = "estado")

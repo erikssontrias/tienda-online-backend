@@ -24,7 +24,7 @@ public class Producto {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal precio;
 
-    @Column(name = "imagen")
+    @Column(name = "imagen", length = 255)
     private String imagen;
 
     @ManyToOne
