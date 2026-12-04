@@ -3,6 +3,7 @@ package com.kultstudio.backend.services;
 import com.kultstudio.backend.dto.ProductoDTO;
 import com.kultstudio.backend.models.Producto;
 import com.kultstudio.backend.repositories.ProductoRepository;
+import com.kultstudio.backend.repositories.CategoriaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -15,6 +16,9 @@ public class ProductoService {
 
     @Autowired
     private ProductoRepository productoRepository;
+
+    @Autowired
+    private CategoriaRepository categoriaRepository;
 
     private ProductoDTO convertirADTO(Producto producto) {
         Integer idCat = producto.getCategoria() != null ? producto.getCategoria().getIdCategoria() : null;
@@ -55,6 +59,10 @@ public class ProductoService {
     }
 
     public ProductoDTO guardarYConvertir(Producto producto) {
+        if (producto.getCategoria() != null && producto.getCategoria().getIdCategoria() != null) {
+            producto.setCategoria(categoriaRepository.findById(producto.getCategoria().getIdCategoria())
+                    .orElseThrow(() -> new IllegalArgumentException("La categoría indicada no existe")));
+        }
         Producto guardado = productoRepository.save(producto);
         return convertirADTO(guardado);
     }

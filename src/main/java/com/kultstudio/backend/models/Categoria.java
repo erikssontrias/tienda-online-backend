@@ -26,7 +26,7 @@ public class Categoria {
     }
 
     public void setIdCategoria(Integer idCategoria) {
-        idCategoria = idCategoria;
+        this.idCategoria = idCategoria;
     }
 
     public String getNombre() {
