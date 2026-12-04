@@ -1,6 +1,7 @@
 package com.kultstudio.backend.models;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @Table(name = "categorias")
@@ -11,6 +12,7 @@ public class Categoria {
     @Column(name = "id_categoria")
     private Integer idCategoria;
 
+    @NotBlank(message = "El nombre de la categoría es obligatorio.")
     @Column(nullable = false, unique = true, length = 100)
     private String nombre;
 

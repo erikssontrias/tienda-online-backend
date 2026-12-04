@@ -2,6 +2,7 @@ package com.kultstudio.backend.controllers;
 
 import com.kultstudio.backend.models.Categoria;
 import com.kultstudio.backend.services.CategoriaService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,7 +31,7 @@ public class CategoriaController {
 
     // 3. Endpoint para guardar una nueva categoría: POST http://localhost:8080/api/categorias
     @PostMapping
-    public Categoria guardarCategoria(@RequestBody Categoria categoria) {
+    public Categoria guardarCategoria(@Valid @RequestBody Categoria categoria) {
         return categoriaService.guardarCategoria(categoria);
     }
 
